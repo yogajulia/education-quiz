@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教育魂測驗｜你的教育理念最像哪位學者？</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- 引入 Chart.js 畫雷達圖 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 1. 封面頁 -->
+    <section id="cover-screen" class="screen active">
+      <div class="cover-card">
+        <img src="images/cover.jpg" alt="教育魂測驗封面" class="cover-img" onerror="this.style.display='none'" />
+        <div class="cover-text">
+          <h1>你的教育理念最像哪位學者呢？</h1>
+          <p class="subtitle">透過一趟教育之旅，一探你的教育魂</p>
+          <p class="desc">
+            以幼稚園到國小學童的教學現場為舞台，共 10 道情境單選題。
+            每題先在腦中演練你的第一反應，準備好後再按下按鈕揭曉選項！
+          </p>
+          <button id="start-btn" class="primary-btn">鈴聲響起推開門 →</button>
+          <div class="privacy-link-wrap">
+            <button id="open-privacy-btn" class="text-link">隱私權條款</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 測驗題目頁 -->
+    <section id="quiz-screen" class="screen">
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span id="progress-text">第 1 / 10 題</span>
+          <span id="progress-percent">10%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progress-bar-fill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <!-- 題目圖片空間（沒放圖時會自動隱藏） -->
+        <div id="question-img-wrap" class="question-img-wrap">
+          <img id="question-img" src="" alt="情境插圖" onerror="document.getElementById('question-img-wrap').style.display='none'" />
+        </div>
+
+        <h2 id="question-title" class="question-title"></h2>
+
+        <!-- 階段 A：先思考再按按鈕 -->
+        <div id="think-stage" class="think-stage">
+          <button id="reveal-btn" class="primary-btn reveal-btn"></button>
+        </div>
+
+        <!-- 階段 B：顯示選項 -->
+        <div id="options-stage" class="options-stage hidden">
+          <div id="options-list" class="options-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 個性化結果頁 -->
+    <section id="result-screen" class="screen">
+      <div class="result-card">
+        <p class="result-eyebrow">測驗結果揭曉</p>
+        <h2 id="result-heading" class="result-heading"></h2>
+        <p id="result-subtitle" class="result-subtitle"></p>
+
+        <!-- 學者卡片圖（1 張、2 張並排，或 3 張以上折衷派） -->
+        <div id="result-images" class="result-images"></div>
+
+        <!-- 8 位學者雷達圖 -->
+        <div class="radar-section">
+          <h3>你的 8 大教育流派雷達圖</h3>
+          <div class="chart-wrap">
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+
+        <p id="save-status" class="save-status"></p>
+
+        <div class="result-actions">
+          <button id="retry-btn" class="secondary-btn">再測一次</button>
+          <button id="result-privacy-btn" class="text-link">隱私權條款</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 4. 隱私權條款彈窗 -->
+  <div id="privacy-modal" class="modal hidden">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-content">
+      <button id="close-privacy-btn" class="modal-close" aria-label="關閉">×</button>
+      <h2>「教育魂測驗」隱私權保護政策</h2>
+      <div class="modal-body">
+        <p>感謝您參與「教育魂測驗」（以下簡稱「本測驗」）。為了讓您安心體驗並了解資料處理方式，請參閱以下說明：</p>
+        <h4>一、適用範圍</h4>
+        <p>本政策適用於您參與本測驗過程中涉及的資料蒐集、處理及利用，不適用於本頁面以外的外部連結網站。</p>
+        <h4>二、資料蒐集與使用目的</h4>
+        <ul>
+          <li><strong>作答與統計資料：</strong>本測驗會記錄您的答題選項與最終測驗結果，僅用於計算對應教育流派與整體匿名統計分析，以優化測驗內容。</li>
+          <li><strong>技術性資訊：</strong>網頁託管與表單服務平台（如 GitHub Pages、Google 試算表）可能依其服務條款自動記錄基本技術資訊。</li>
+        </ul>
+        <h4>三、資料分享與保護</h4>
+        <p>我們不會將您的資料出售、交換或出租予無關第三方，除非事先取得您的明確同意或依法律規定配合辦理。</p>
+        <h4>四、聯絡方式</h4>
+        <p>如對本隱私權條款有任何疑問，請聯繫製作團隊：[請填入聯絡 Email]。</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
