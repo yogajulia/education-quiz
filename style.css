@@ -15,12 +15,14 @@
   }
   
   body {
-    margin: 0;
-    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.6;
-  }
+  margin: 0;
+  min-height: 100vh;
+  background-color: #f5f2eb; /* 圖片載入前或邊緣的保底底色 */
+  background-image: url("images/background.jpg");
+  background-repeat: repeat; /* 文具塗鴉底圖適合平鋪，避免直向被拉糊 */
+  background-size: 360px auto; /* 可依喜好調成 280px～480px */
+  background-attachment: fixed; /* 捲動時背景維持穩定 */
+}
   
   .app-container {
     max-width: 760px;
@@ -142,9 +144,13 @@
   }
   
   /* 進度條 */
-  .progress-wrap {
-    margin-bottom: 14px;
-  }
+  .progress-wrap,
+.quiz-header {
+  background: rgba(245, 242, 235, 0.85);
+  backdrop-filter: blur(2px);
+  border-radius: 12px;
+  padding: 8px 14px;
+}
   
   .progress-info {
     display: flex;
