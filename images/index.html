@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教育魂測驗｜你的教育理念最像哪位學者？</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Open Graph 分享預覽 -->
+  <meta property="og:title" content="你的教育理念最像哪位學者呢？一探你的教育魂！" />
+  <meta property="og:description" content="8位教育學者，你的教育理念最像誰？一測揭曉你的本命學者、教學優勢與最佳拍檔！" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yogajulia.github.io/education-quiz/" />
+  <!-- 引入 Chart.js 畫雷達圖 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- 引入 QRCode.js 產生分享 QR Code -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 1. 封面頁 -->
+    <section id="cover-screen" class="screen active">
+      <div class="cover-card">
+        <img src="images/cover.jpg" alt="教育魂測驗封面" class="cover-img" onerror="this.style.display='none'" />
+        <div class="cover-text">
+          <h1>歡迎來到「教育魂測驗」！</h1>
+          <p class="subtitle">透過一趟教育之旅，一探你的教育魂</p>
+          <p class="desc">
+            這裡以幼兒園到國小學童的教學現場為舞台，帶你體驗身為老師會怎麼設計課程與應對突發狀況。
+            每題都會先出現情境題目，請先在腦中演練你的第一反應；準備好後按下按鈕，就會揭曉 4 個單選選項！
+          </p>
+          <button id="start-btn" class="primary-btn">推開教室門 →</button>
+          <div class="privacy-link-wrap">
+            <button id="open-privacy-btn" class="text-link">隱私權條款</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 測驗題目頁 -->
+    <section id="quiz-screen" class="screen">
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span id="progress-text">第 1 / 10 題</span>
+          <span id="progress-percent">10%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progress-bar-fill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <!-- 題目圖片（階段 B 顯示選項時自動隱藏） -->
+        <div id="question-img-wrap" class="question-img-wrap">
+          <img id="question-img" src="" alt="情境插圖" onerror="document.getElementById('question-img-wrap').style.display='none'" />
+        </div>
+
+        <h2 id="question-title" class="question-title"></h2>
+
+        <!-- 階段 A：先思考再按按鈕 -->
+        <div id="think-stage" class="think-stage">
+          <button id="reveal-btn" class="primary-btn reveal-btn"></button>
+        </div>
+
+        <!-- 階段 B：顯示選項 -->
+        <div id="options-stage" class="options-stage hidden">
+          <div id="options-list" class="options-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 個性化結果頁 -->
+    <section id="result-screen" class="screen">
+      <div class="result-card">
+        <p class="result-eyebrow">你的測驗結果是……</p>
+        <h2 id="result-heading" class="result-heading"></h2>
+        <p id="result-subtitle" class="result-subtitle"></p>
+
+        <!-- 折衷派標籤列（僅 3 位以上同分時顯示） -->
+        <div id="compromise-tags" class="compromise-tags hidden"></div>
+
+        <!-- 單人 / 雙人並排學者圖卡（含下載按鈕） -->
+        <div id="result-images" class="result-images"></div>
+
+        <!-- 8 位學者雷達圖 -->
+        <div id="radar-section" class="radar-section">
+          <h3>你的 8 大教育流派雷達圖</h3>
+          <div class="chart-wrap">
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 折衷派展開區（僅 3 位以上同分時顯示） -->
+        <div id="compromise-expand-wrap" class="compromise-expand-wrap hidden">
+          <button id="toggle-scholars-btn" class="secondary-btn">了解更多（查看你的同分學者圖卡）</button>
+          <div id="compromise-scholars-panel" class="compromise-scholars-panel hidden"></div>
+        </div>
+
+        <!-- 分享與下載提示列 -->
+        <div class="share-action-bar">
+          <button id="open-share-btn" class="primary-btn share-trigger-btn">分享測驗結果</button>
+          <p class="download-tip">小提醒：若手機瀏覽器擋直接下載，長按學者圖卡也能儲存圖片。</p>
+        </div>
+
+        <!-- 填寫姓名、選填 Gmail 與回饋（皆為非必填） -->
+        <form id="feedback-form" class="feedback-form">
+          <h3>留下你的紀錄與回饋（選填）</h3>
+          <p class="desc form-desc">三個欄位都可以留白，直接按送出也會記錄你的測驗結果。</p>
+          <div class="form-group">
+            <label for="user-name">姓名或暱稱（非必填）</label>
+            <input id="user-name" type="text" placeholder="例如：小花 / 教育魂老師" />
+          </div>
+          <div class="form-group">
+            <label for="user-email">Gmail（非必填，僅供需要時聯繫）</label>
+            <input id="user-email" type="email" placeholder="example@gmail.com" />
+          </div>
+          <div class="form-group">
+            <label for="user-feedback">測驗回饋或想說的話（非必填）</label>
+            <textarea id="user-feedback" rows="3" placeholder="覺得準嗎？哪一題最有感？"></textarea>
+          </div>
+          <button type="submit" id="submit-feedback-btn" class="primary-btn">送出紀錄與回饋</button>
+        </form>
+
+        <p id="save-status" class="save-status"></p>
+
+        <!-- 底部固定鼓勵橫幅 -->
+        <div class="footer-banner-wrap">
+          <img src="images/footer.jpg" alt="帶著好奇心出發吧，不用急著完美，過程中的每一步都是養分。" class="footer-banner-img" onerror="this.style.display='none'" />
+        </div>
+
+        <div class="result-actions">
+          <button id="retry-btn" class="secondary-btn">再玩一次</button>
+          <button id="result-privacy-btn" class="text-link">隱私權條款</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 4. 分享彈窗 -->
+  <div id="share-modal" class="modal hidden">
+    <div class="modal-backdrop" id="share-backdrop"></div>
+    <div class="modal-content share-modal-content">
+      <button id="close-share-btn" class="modal-close" aria-label="關閉">×</button>
+      <h2>分享「教育魂測驗」</h2>
+      <p id="share-preview-text" class="share-preview-text"></p>
+
+      <div class="share-qr-wrap">
+        <div id="share-qrcode"></div>
+        <span class="qr-caption">掃描 QR Code 一起測驗</span>
+      </div>
+
+      <div class="share-grid">
+        <button id="copy-link-btn" class="share-item-btn">
+          <span class="share-icon">🔗</span>
+          <span>複製連結</span>
+        </button>
+        <a id="share-fb-link" target="_blank" rel="noopener noreferrer" class="share-item-btn">
+          <span class="share-icon fb">f</span>
+          <span>Facebook</span>
+        </a>
+        <a id="share-line-link" target="_blank" rel="noopener noreferrer" class="share-item-btn">
+          <span class="share-icon line">L</span>
+          <span>LINE</span>
+        </a>
+        <a id="share-threads-link" target="_blank" rel="noopener noreferrer" class="share-item-btn">
+          <span class="share-icon threads">@</span>
+          <span>Threads</span>
+        </a>
+      </div>
+
+      <button id="native-share-btn" class="secondary-btn hidden" style="margin-top: 12px; width: 100%;">開啟手機分享選單</button>
+      <p id="copy-status" class="copy-status"></p>
+    </div>
+  </div>
+
+  <!-- 5. 隱私權條款彈窗 -->
+  <div id="privacy-modal" class="modal hidden">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-content">
+      <button id="close-privacy-btn" class="modal-close" aria-label="關閉">×</button>
+      <h2>「教育魂測驗」隱私權保護政策</h2>
+      <div class="modal-body">
+        <p>感謝您參與「教育魂測驗」（以下簡稱「本測驗」）。為了讓您安心體驗並了解資料處理方式，請參閱以下說明：</p>
+        <h4>一、適用範圍</h4>
+        <p>本政策適用於您參與本測驗過程中涉及的資料蒐集、處理及利用，不適用於本頁面以外的外部連結網站。</p>
+        <h4>二、資料蒐集與使用目的</h4>
+        <ul>
+          <li><strong>作答與統計資料：</strong>本測驗會記錄您的答題選項與最終測驗結果，僅用於計算對應教育流派與整體匿名統計分析，以優化測驗內容。</li>
+          <li><strong>自願填寫之資訊：</strong>若您於結果頁主動填寫姓名、Gmail 或回饋內容（皆為非必填），僅用於整理本次測驗紀錄與改進內容，不會移作他用。</li>
+          <li><strong>技術性資訊：</strong>網頁託管與表單服務平台（如 GitHub Pages、Google 試算表）可能依其服務條款自動記錄基本技術資訊。</li>
+        </ul>
+        <h4>三、資料分享與保護</h4>
+        <p>我們不會將您的資料出售、交換或出租予無關第三方，除非事先取得您的明確同意或依法律規定配合辦理。</p>
+        <h4>四、聯絡方式</h4>
+        <p>如對本隱私權條款有任何疑問，請聯繫製作團隊：cyoujia859@gmail.com。</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
