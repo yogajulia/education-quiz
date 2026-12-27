@@ -13,16 +13,27 @@
   * {
     box-sizing: border-box;
   }
-  
-  body {
-  margin: 0;
-  min-height: 100vh;
-  background-color: #f5f2eb; /* 圖片載入前或邊緣的保底底色 */
-  background-image: url("images/background.jpg");
-  background-repeat: repeat; /* 文具塗鴉底圖適合平鋪，避免直向被拉糊 */
-  background-size: 360px auto; /* 可依喜好調成 280px～480px */
-  background-attachment: fixed; /* 捲動時背景維持穩定 */
+
+/* 若想讓整份測驗都用這個字體 */
+body {
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
+
+/* 題目與選項微調（可依喜好調整字級） */
+#question-title {
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-weight: 500;
+  font-size: 1.25rem;
+  line-height: 1.65;
+}
+
+.option-btn {
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+  
   
   .app-container {
     max-width: 760px;
