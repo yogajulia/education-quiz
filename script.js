@@ -3,7 +3,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwNJZ4fDPJYMv
 const SHARE_URL = "https://yogajulia.github.io/education-quiz/";
 
 const SCHOLARS = {
-  rousseau: { name: "盧梭", title: "自然放養派", img: "images/rousseau.jpg" },
+  rousseau: { name: "盧梭", title: "自然放養派", img: "images/" },
   dewey: { name: "杜威", title: "做中學實踐派", img: "images/dewey.jpg" },
   montessori: { name: "蒙特梭利", title: "環境自律派", img: "images/montessori.jpg" },
   skinner: { name: "史金納", title: "行為塑形派", img: "images/skinner.jpg" },
