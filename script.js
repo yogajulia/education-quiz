@@ -133,6 +133,11 @@ let radarChartInstance = null;
 let currentResultText = "";
 let currentShareText = "";
 let isSubmitted = false;
+let currentSessionId = "";
+
+function generateSessionId() {
+  return "quiz-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+}
 
 function resetScores() {
   scores = {
@@ -333,7 +338,7 @@ function showResult() {
     currentResultText = `折衷派（${winnerNames}）`;
     currentShareText = `我的教育魂測驗結果是超稀有的「折衷派（${winnerNames}）」！快來測測你的雷達圖！`;
   }
-
+---------------
   drawRadarChart();
 
   isSubmitted = false;
@@ -348,14 +353,19 @@ function showResult() {
   if (statusEl) statusEl.textContent = "";
 }
 
-function sendToGoogleSheet(resultText, extra = {}) {
+// ← 就是插在這裡（showResult 結尾的 } 前面）
+  sendToGoogleSheet(currentResultText, { name: "", email: "", feedback: "" }, true);
+}
+
+function sendToGoogleSheet(resultText, extra = {}, isAutoSave = false) {
   const statusEl = document.getElementById("save-status");
   if (!GOOGLE_SCRIPT_URL) {
-    if (statusEl) statusEl.textContent = "尚未設定 Google Apps Script 網址，僅顯示本機結果。";
+    if (!isAutoSave && statusEl) statusEl.textContent = "尚未設定 Google Apps Script 網址，僅顯示本機結果。";
     return;
   }
 
   const payload = {
+    sessionId: currentSessionId,
     timestamp: new Date().toLocaleString("zh-TW"),
     name: extra.name || "",
     email: extra.email || "",
@@ -365,7 +375,7 @@ function sendToGoogleSheet(resultText, extra = {}) {
     scores
   };
 
-  console.log("【教育魂測驗】準備送出 payload：", payload);
+  console.log("【教育魂測驗】準備送出 payload：", payload, isAutoSave ? "(自動先存)" : "(補送回饋)");
 
   fetch(GOOGLE_SCRIPT_URL, {
     method: "POST",
@@ -374,17 +384,19 @@ function sendToGoogleSheet(resultText, extra = {}) {
     body: JSON.stringify(payload)
   })
     .then(() => {
-      isSubmitted = true;
-      if (statusEl) statusEl.textContent = "已記錄你的測驗結果與回饋！";
-      const btn = document.getElementById("submit-feedback-btn");
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "已送出";
+      if (!isAutoSave) {
+        isSubmitted = true;
+        if (statusEl) statusEl.textContent = "已更新你的回饋與紀錄！";
+        const btn = document.getElementById("submit-feedback-btn");
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "已送出";
+        }
       }
     })
     .catch((err) => {
       console.error("【教育魂測驗】傳送失敗：", err);
-      if (statusEl) statusEl.textContent = "傳送失敗，請稍後再試。";
+      if (!isAutoSave && statusEl) statusEl.textContent = "傳送失敗，請稍後再試。";
     });
 }
 
@@ -392,6 +404,7 @@ function sendToGoogleSheet(resultText, extra = {}) {
 document.getElementById("start-btn")?.addEventListener("click", () => {
   currentIdx = 0;
   answers = [];
+  currentSessionId = generateSessionId(); // 每一輪測驗產生唯一 ID
   resetScores();
   showScreen("quiz-screen");
   renderQuestion();
