@@ -440,4 +440,71 @@ document.getElementById("feedback-form")?.addEventListener("submit", (e) => {
 });
 
 // 分享彈窗
-const shareModal = document.getElementById("share
+const shareModal = document.getElementById("share-modal");
+let qrGenerated = false;
+
+document.getElementById("open-share-btn")?.addEventListener("click", () => {
+  if (!shareModal) return;
+  const previewEl = document.getElementById("share-preview-text");
+  if (previewEl) previewEl.textContent = currentShareText;
+  const copyStatusEl = document.getElementById("copy-status");
+  if (copyStatusEl) copyStatusEl.textContent = "";
+
+  const encodedUrl = encodeURIComponent(SHARE_URL);
+  const encodedText = encodeURIComponent(`${currentShareText}\n${SHARE_URL}`);
+
+  const fbLink = document.getElementById("share-fb-link");
+  const lineLink = document.getElementById("share-line-link");
+  const threadsLink = document.getElementById("share-threads-link");
+  if (fbLink) fbLink.href = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+  if (lineLink) lineLink.href = `https://social-plugins.line.me/lineit/share?url=${encodedUrl}`;
+  if (threadsLink) threadsLink.href = `https://www.threads.net/intent/post?text=${encodedText}`;
+
+  const nativeBtn = document.getElementById("native-share-btn");
+  if (nativeBtn) {
+    nativeBtn.classList.toggle("hidden", !navigator.share);
+  }
+
+  const qrContainer = document.getElementById("share-qrcode");
+  if (!qrGenerated && qrContainer && typeof QRCode !== "undefined") {
+    new QRCode(qrContainer, {
+      text: SHARE_URL,
+      width: 150,
+      height: 150
+    });
+    qrGenerated = true;
+  }
+
+  shareModal.classList.remove("hidden");
+});
+
+document.getElementById("copy-link-btn")?.addEventListener("click", () => {
+  const statusEl = document.getElementById("copy-status");
+  navigator.clipboard.writeText(`${currentShareText}\n${SHARE_URL}`)
+    .then(() => {
+      if (statusEl) statusEl.textContent = "已複製結果與測驗連結！";
+    })
+    .catch(() => {
+      if (statusEl) statusEl.textContent = "複製失敗，請手動複製網址。";
+    });
+});
+
+document.getElementById("native-share-btn")?.addEventListener("click", () => {
+  if (navigator.share) {
+    navigator.share({
+      title: "教育魂測驗",
+      text: currentShareText,
+      url: SHARE_URL
+    }).catch(() => {});
+  }
+});
+
+document.getElementById("close-share-btn")?.addEventListener("click", () => shareModal?.classList.add("hidden"));
+document.getElementById("share-backdrop")?.addEventListener("click", () => shareModal?.classList.add("hidden"));
+
+// 隱私權彈窗
+const privacyModal = document.getElementById("privacy-modal");
+document.getElementById("open-privacy-btn")?.addEventListener("click", () => privacyModal?.classList.remove("hidden"));
+document.getElementById("result-privacy-btn")?.addEventListener("click", () => privacyModal?.classList.remove("hidden"));
+document.getElementById("close-privacy-btn")?.addEventListener("click", () => privacyModal?.classList.add("hidden"));
+document.getElementById("modal-backdrop")?.addEventListener("click", () => privacyModal?.classList.add("hidden"));
