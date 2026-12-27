@@ -16,6 +16,11 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
+  <button id="bgm-toggle-btn" class="bgm-btn" type="button" aria-label="切換背景音樂">
+  🔇 音樂關
+</button>
+<audio id="bgm-audio" src="audio/bgm.mp3" loop preload="none"></audio>
+  
   <div class="app-container">
     <!-- 1. 封面頁 -->
     <section id="cover-screen" class="screen active">
