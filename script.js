@@ -400,7 +400,42 @@ function sendToGoogleSheet(resultText, extra = {}, isAutoSave = false) {
 }
 
 // 事件綁定
+const bgmAudio = document.getElementById("bgm-audio");
+const bgmBtn = document.getElementById("bgm-toggle-btn");
+let bgmEnabled = false;
+
+function updateBgmButton() {
+  if (!bgmBtn) return;
+  bgmBtn.textContent = bgmEnabled ? "🔊 音樂開" : "🔇 音樂關";
+}
+
+function startBgmIfNeeded() {
+  if (!bgmAudio || bgmEnabled) return;
+  bgmAudio.volume = 0.25; // 填答背景音樂建議壓低音量，不搶戲
+  bgmAudio.play().then(() => {
+    bgmEnabled = true;
+    updateBgmButton();
+  }).catch(() => {
+    // 若裝置或瀏覽器阻擋，維持靜音狀態不報錯
+  });
+}
+
+bgmBtn?.addEventListener("click", () => {
+  if (!bgmAudio) return;
+  if (bgmEnabled) {
+    bgmAudio.pause();
+    bgmEnabled = false;
+    updateBgmButton();
+  } else {
+    bgmAudio.volume = 0.25;
+    bgmAudio.play().then(() => {
+      bgmEnabled = true;
+      updateBgmButton();
+    }).catch(() => {});
+  }
+});
 document.getElementById("start-btn")?.addEventListener("click", () => {
+  startBgmIfNeeded();
   currentIdx = 0;
   answers = [];
   currentSessionId = generateSessionId(); // 每一輪測驗產生唯一 ID
