@@ -1,4 +1,4 @@
-// ★ 請換成你自己的 Google Apps Script 網頁應用程式網址（結尾 /exec）
+// ★ 保留你的 Google Apps Script 網頁應用程式網址（結尾 /exec）
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwNJZ4fDPJYMvUBcN70jqb9_fmv_UvjkedNZzokotgXg2VK6uJelymjtJPTtt-flfpyfg/exec";
 const SHARE_URL = "https://yogajulia.github.io/education-quiz/";
 
@@ -13,7 +13,6 @@ const SCHOLARS = {
   stenhouse: { name: "史登豪斯", title: "開放探究派", img: "images/stenhouse.jpg" }
 };
 
-// ★ Q1 已對齊你的最新截圖，Q2～Q10 若有新版文案直接替換對應文字即可
 const QUESTIONS = [
   {
     q: "Q1：班上有個學生上課總是坐不住、喜歡東張西望，你會怎麼處理？",
@@ -144,7 +143,8 @@ function resetScores() {
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
+  const target = document.getElementById(id);
+  if (target) target.classList.add("active");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -201,6 +201,9 @@ function createScholarCard(key) {
   const img = document.createElement("img");
   img.src = s.img;
   img.alt = `${s.name}－${s.title}`;
+  img.onerror = () => {
+    img.alt = `${s.name} 圖卡載入失敗（請確認 ${s.img} 是否存在）`;
+  };
 
   const dl = document.createElement("a");
   dl.className = "download-btn";
@@ -214,12 +217,20 @@ function createScholarCard(key) {
 }
 
 function drawRadarChart() {
+  const canvas = document.getElementById("radarChart");
+  if (!canvas) return;
+
+  if (typeof Chart === "undefined") {
+    console.warn("Chart.js 尚未載入，略過雷達圖繪製");
+    return;
+  }
+
   const keys = Object.keys(SCHOLARS);
   const labels = keys.map((k) => SCHOLARS[k].name);
   const values = keys.map((k) => scores[k] || 0);
   const maxVal = Math.max(3, ...values);
 
-  const ctx = document.getElementById("radarChart").getContext("2d");
+  const ctx = canvas.getContext("2d");
   if (radarChartInstance) radarChartInstance.destroy();
 
   radarChartInstance = new Chart(ctx, {
@@ -239,6 +250,7 @@ function drawRadarChart() {
     },
     options: {
       responsive: true,
+      maintainAspectRatio: true,
       scales: {
         r: {
           beginAtZero: true,
@@ -268,42 +280,56 @@ function showResult() {
   const panelEl = document.getElementById("compromise-scholars-panel");
   const toggleBtn = document.getElementById("toggle-scholars-btn");
 
-  imagesEl.innerHTML = "";
-  tagsEl.innerHTML = "";
-  panelEl.innerHTML = "";
-  imagesEl.className = "result-images";
-  tagsEl.classList.add("hidden");
-  expandWrap.classList.add("hidden");
-  panelEl.classList.add("hidden");
-  toggleBtn.textContent = "了解更多（查看你的同分學者圖卡）";
+  if (imagesEl) {
+    imagesEl.innerHTML = "";
+    imagesEl.className = "result-images";
+  }
+  if (tagsEl) {
+    tagsEl.innerHTML = "";
+    tagsEl.classList.add("hidden");
+  }
+  if (panelEl) {
+    panelEl.innerHTML = "";
+    panelEl.classList.add("hidden");
+  }
+  if (expandWrap) expandWrap.classList.add("hidden");
+  if (toggleBtn) toggleBtn.textContent = "了解更多（查看你的同分學者圖卡）";
 
   if (winners.length === 1) {
     const s = SCHOLARS[winners[0]];
-    headingEl.textContent = `${s.name}｜${s.title}`;
-    subtitleEl.textContent = "你擁有非常鮮明的教育魂！往下滑可以看到 8 大流派雷達圖。";
-    imagesEl.classList.add("single");
-    imagesEl.appendChild(createScholarCard(winners[0]));
+    if (headingEl) headingEl.textContent = `${s.name}｜${s.title}`;
+    if (subtitleEl) subtitleEl.textContent = "你擁有非常鮮明的教育魂！往下滑可以看到 8 大流派雷達圖。";
+    if (imagesEl) {
+      imagesEl.classList.add("single");
+      imagesEl.appendChild(createScholarCard(winners[0]));
+    }
     currentResultText = s.name;
     currentShareText = `我的教育魂測驗結果是「${s.name}（${s.title}）」！快來測測你最像哪位教育學者！`;
   } else if (winners.length === 2) {
-    headingEl.textContent = `${winnerNames}（雙派融合）`;
-    subtitleEl.textContent = "你在兩位學者的分數並列最高，能同時兼具兩種教育視角！";
-    imagesEl.classList.add("double");
-    winners.forEach((k) => imagesEl.appendChild(createScholarCard(k)));
+    if (headingEl) headingEl.textContent = `${winnerNames}（雙派融合）`;
+    if (subtitleEl) subtitleEl.textContent = "你在兩位學者的分數並列最高，能同時兼具兩種教育視角！";
+    if (imagesEl) {
+      imagesEl.classList.add("double");
+      winners.forEach((k) => imagesEl.appendChild(createScholarCard(k)));
+    }
     currentResultText = winnerNames;
     currentShareText = `我的教育魂測驗結果是「${winnerNames}」雙派融合！快來測測你最像哪位教育學者！`;
   } else {
-    headingEl.textContent = "折衷派｜多才多藝的教育魔法師";
-    subtitleEl.textContent = `你有 ${winners.length} 位學者並列最高分！先看看你的雷達圖分布，再點下方按鈕展開他們的完整圖卡。`;
-    tagsEl.classList.remove("hidden");
-    winners.forEach((k) => {
-      const tag = document.createElement("span");
-      tag.className = "scholar-tag";
-      tag.textContent = `#${SCHOLARS[k].name}`;
-      tagsEl.appendChild(tag);
-      panelEl.appendChild(createScholarCard(k));
-    });
-    expandWrap.classList.remove("hidden");
+    if (headingEl) headingEl.textContent = "折衷派｜多才多藝的教育魔法師";
+    if (subtitleEl) subtitleEl.textContent = `你有 ${winners.length} 位學者並列最高分！先看看你的雷達圖分布，再點下方按鈕展開他們的完整圖卡。`;
+    if (tagsEl) {
+      tagsEl.classList.remove("hidden");
+      winners.forEach((k) => {
+        const tag = document.createElement("span");
+        tag.className = "scholar-tag";
+        tag.textContent = `#${SCHOLARS[k].name}`;
+        tagsEl.appendChild(tag);
+      });
+    }
+    if (panelEl) {
+      winners.forEach((k) => panelEl.appendChild(createScholarCard(k)));
+    }
+    if (expandWrap) expandWrap.classList.remove("hidden");
     currentResultText = `折衷派（${winnerNames}）`;
     currentShareText = `我的教育魂測驗結果是超稀有的「折衷派（${winnerNames}）」！快來測測你的雷達圖！`;
   }
@@ -311,17 +337,21 @@ function showResult() {
   drawRadarChart();
 
   isSubmitted = false;
-  document.getElementById("feedback-form").reset();
+  const form = document.getElementById("feedback-form");
+  if (form) form.reset();
   const submitBtn = document.getElementById("submit-feedback-btn");
-  submitBtn.disabled = false;
-  submitBtn.textContent = "送出紀錄與回饋";
-  document.getElementById("save-status").textContent = "";
+  if (submitBtn) {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "送出紀錄與回饋";
+  }
+  const statusEl = document.getElementById("save-status");
+  if (statusEl) statusEl.textContent = "";
 }
 
 function sendToGoogleSheet(resultText, extra = {}) {
   const statusEl = document.getElementById("save-status");
   if (!GOOGLE_SCRIPT_URL) {
-    statusEl.textContent = "尚未設定 Google Apps Script 網址，僅顯示本機結果。";
+    if (statusEl) statusEl.textContent = "尚未設定 Google Apps Script 網址，僅顯示本機結果。";
     return;
   }
 
@@ -335,6 +365,8 @@ function sendToGoogleSheet(resultText, extra = {}) {
     scores
   };
 
+  console.log("【教育魂測驗】準備送出 payload：", payload);
+
   fetch(GOOGLE_SCRIPT_URL, {
     method: "POST",
     mode: "no-cors",
@@ -343,18 +375,21 @@ function sendToGoogleSheet(resultText, extra = {}) {
   })
     .then(() => {
       isSubmitted = true;
-      statusEl.textContent = "已記錄你的測驗結果與回饋！";
+      if (statusEl) statusEl.textContent = "已記錄你的測驗結果與回饋！";
       const btn = document.getElementById("submit-feedback-btn");
-      btn.disabled = true;
-      btn.textContent = "已送出";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "已送出";
+      }
     })
-    .catch(() => {
-      statusEl.textContent = "傳送失敗，請稍後再試。";
+    .catch((err) => {
+      console.error("【教育魂測驗】傳送失敗：", err);
+      if (statusEl) statusEl.textContent = "傳送失敗，請稍後再試。";
     });
 }
 
 // 事件綁定
-document.getElementById("start-btn").addEventListener("click", () => {
+document.getElementById("start-btn")?.addEventListener("click", () => {
   currentIdx = 0;
   answers = [];
   resetScores();
@@ -362,30 +397,32 @@ document.getElementById("start-btn").addEventListener("click", () => {
   renderQuestion();
 });
 
-document.getElementById("reveal-btn").addEventListener("click", () => {
-  document.getElementById("question-img-wrap").style.display = "none";
-  document.getElementById("think-stage").classList.add("hidden");
-  document.getElementById("options-stage").classList.remove("hidden");
+document.getElementById("reveal-btn")?.addEventListener("click", () => {
+  const imgWrap = document.getElementById("question-img-wrap");
+  if (imgWrap) imgWrap.style.display = "none";
+  document.getElementById("think-stage")?.classList.add("hidden");
+  document.getElementById("options-stage")?.classList.remove("hidden");
 });
 
-document.getElementById("toggle-scholars-btn").addEventListener("click", () => {
+document.getElementById("toggle-scholars-btn")?.addEventListener("click", () => {
   const panel = document.getElementById("compromise-scholars-panel");
   const btn = document.getElementById("toggle-scholars-btn");
+  if (!panel || !btn) return;
   const isHidden = panel.classList.toggle("hidden");
   btn.textContent = isHidden ? "了解更多（查看你的同分學者圖卡）" : "收合學者圖卡";
 });
 
-document.getElementById("retry-btn").addEventListener("click", () => {
+document.getElementById("retry-btn")?.addEventListener("click", () => {
   showScreen("cover-screen");
 });
 
-document.getElementById("feedback-form").addEventListener("submit", (e) => {
+document.getElementById("feedback-form")?.addEventListener("submit", (e) => {
   e.preventDefault();
   if (isSubmitted) return;
 
-  const name = document.getElementById("user-name").value.trim();
-  const email = document.getElementById("user-email").value.trim();
-  const feedback = document.getElementById("user-feedback").value.trim();
+  const name = document.getElementById("user-name")?.value.trim() || "";
+  const email = document.getElementById("user-email")?.value.trim() || "";
+  const feedback = document.getElementById("user-feedback")?.value.trim() || "";
 
   sendToGoogleSheet(currentResultText, { name, email, feedback });
 });
@@ -394,26 +431,31 @@ document.getElementById("feedback-form").addEventListener("submit", (e) => {
 const shareModal = document.getElementById("share-modal");
 let qrGenerated = false;
 
-document.getElementById("open-share-btn").addEventListener("click", () => {
-  document.getElementById("share-preview-text").textContent = currentShareText;
-  document.getElementById("copy-status").textContent = "";
+document.getElementById("open-share-btn")?.addEventListener("click", () => {
+  if (!shareModal) return;
+  const previewEl = document.getElementById("share-preview-text");
+  if (previewEl) previewEl.textContent = currentShareText;
+  const copyStatusEl = document.getElementById("copy-status");
+  if (copyStatusEl) copyStatusEl.textContent = "";
 
   const encodedUrl = encodeURIComponent(SHARE_URL);
   const encodedText = encodeURIComponent(`${currentShareText}\n${SHARE_URL}`);
 
-  document.getElementById("share-fb-link").href = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
-  document.getElementById("share-line-link").href = `https://social-plugins.line.me/lineit/share?url=${encodedUrl}`;
-  document.getElementById("share-threads-link").href = `https://www.threads.net/intent/post?text=${encodedText}`;
+  const fbLink = document.getElementById("share-fb-link");
+  const lineLink = document.getElementById("share-line-link");
+  const threadsLink = document.getElementById("share-threads-link");
+  if (fbLink) fbLink.href = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+  if (lineLink) lineLink.href = `https://social-plugins.line.me/lineit/share?url=${encodedUrl}`;
+  if (threadsLink) threadsLink.href = `https://www.threads.net/intent/post?text=${encodedText}`;
 
   const nativeBtn = document.getElementById("native-share-btn");
-  if (navigator.share) {
-    nativeBtn.classList.remove("hidden");
-  } else {
-    nativeBtn.classList.add("hidden");
+  if (nativeBtn) {
+    nativeBtn.classList.toggle("hidden", !navigator.share);
   }
 
-  if (!qrGenerated && typeof QRCode !== "undefined") {
-    new QRCode(document.getElementById("share-qrcode"), {
+  const qrContainer = document.getElementById("share-qrcode");
+  if (!qrGenerated && qrContainer && typeof QRCode !== "undefined") {
+    new QRCode(qrContainer, {
       text: SHARE_URL,
       width: 150,
       height: 150
@@ -424,17 +466,18 @@ document.getElementById("open-share-btn").addEventListener("click", () => {
   shareModal.classList.remove("hidden");
 });
 
-document.getElementById("copy-link-btn").addEventListener("click", () => {
+document.getElementById("copy-link-btn")?.addEventListener("click", () => {
+  const statusEl = document.getElementById("copy-status");
   navigator.clipboard.writeText(`${currentShareText}\n${SHARE_URL}`)
     .then(() => {
-      document.getElementById("copy-status").textContent = "已複製結果與測驗連結！";
+      if (statusEl) statusEl.textContent = "已複製結果與測驗連結！";
     })
     .catch(() => {
-      document.getElementById("copy-status").textContent = "複製失敗，請手動複製網址。";
+      if (statusEl) statusEl.textContent = "複製失敗，請手動複製網址。";
     });
 });
 
-document.getElementById("native-share-btn").addEventListener("click", () => {
+document.getElementById("native-share-btn")?.addEventListener("click", () => {
   if (navigator.share) {
     navigator.share({
       title: "教育魂測驗",
@@ -444,12 +487,12 @@ document.getElementById("native-share-btn").addEventListener("click", () => {
   }
 });
 
-document.getElementById("close-share-btn").addEventListener("click", () => shareModal.classList.add("hidden"));
-document.getElementById("share-backdrop").addEventListener("click", () => shareModal.classList.add("hidden"));
+document.getElementById("close-share-btn")?.addEventListener("click", () => shareModal?.classList.add("hidden"));
+document.getElementById("share-backdrop")?.addEventListener("click", () => shareModal?.classList.add("hidden"));
 
 // 隱私權彈窗
 const privacyModal = document.getElementById("privacy-modal");
-document.getElementById("open-privacy-btn").addEventListener("click", () => privacyModal.classList.remove("hidden"));
-document.getElementById("result-privacy-btn").addEventListener("click", () => privacyModal.classList.remove("hidden"));
-document.getElementById("close-privacy-btn").addEventListener("click", () => privacyModal.classList.add("hidden"));
-document.getElementById("modal-backdrop").addEventListener("click", () => privacyModal.classList.add("hidden"));
+document.getElementById("open-privacy-btn")?.addEventListener("click", () => privacyModal?.classList.remove("hidden"));
+document.getElementById("result-privacy-btn")?.addEventListener("click", () => privacyModal?.classList.remove("hidden"));
+document.getElementById("close-privacy-btn")?.addEventListener("click", () => privacyModal?.classList.add("hidden"));
+document.getElementById("modal-backdrop")?.addEventListener("click", () => privacyModal?.classList.add("hidden"));
